@@ -1,5 +1,7 @@
 package main
 
+import "sync"
+
 type node struct {
 	key  string
 	val  any
@@ -7,6 +9,7 @@ type node struct {
 	prev *node
 }
 type lruCache struct {
+	mu     sync.Mutex
 	lookup map[string]*node
 	size   int
 	len    int
@@ -22,6 +25,8 @@ func NewLruCache(size int) LruCache {
 }
 
 func (c *lruCache) get(key string) (any, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	node, ok := c.lookup[key]
 	if !ok {
 		return nil, ok
@@ -57,6 +62,8 @@ func (c *lruCache) moveToHead(n *node) {
 func (c *lruCache) put(key string, val any) {
 	// it automaticlly put it fron of the linkenlist
 
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	if node, ok := c.lookup[key]; ok {
 		node.val = val
 		c.moveToHead(node)
